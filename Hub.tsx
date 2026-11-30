@@ -466,7 +466,7 @@ function DirectMessages({ query, top }: { query: string; top?: any; }) {
 
 /* ───────────── member finder + moderation ───────────── */
 
-function ModDrawer({ guildId, onClose }: { guildId: string; onClose(): void; }) {
+export function ModDrawer({ guildId, onClose }: { guildId: string; onClose(): void; }) {
     useStores([GuildMemberStore, PresenceStore, UserStore], 800);
     const [query, setQuery] = useState("");
     const [reason, setReason] = useState("");
@@ -549,6 +549,18 @@ function ModDrawer({ guildId, onClose }: { guildId: string; onClose(): void; }) 
 
 /* ───────────── the hub ───────────── */
 
+/** The current server's banner goes above the member list. */
+export function useServerBanner(guildId: string | null | undefined, guild: any) {
+    const bannerHash: string | null = guild?.banner ?? null;
+    useEffect(() => {
+        if (!guildId || !bannerHash) return setBanner(null);
+        const animated = bannerHash.startsWith("a_");
+        const host = (window as any).GLOBAL_ENV?.CDN_HOST ?? "cdn.discordapp.com";
+        // Animated banners (hash starts with a_) are requested as GIFs so they play.
+        setBanner(`https://${host}/banners/${guildId}/${bannerHash}.${animated ? "gif" : "webp"}?size=1024`, guild?.name ?? "");
+    }, [guildId, bannerHash, guild?.name]);
+}
+
 export function Hub() {
     useStores([SelectedGuildStore, SelectedChannelStore, GuildStore, GuildMemberCountStore, GuildReadStateStore, ReadStateStore]);
     const [, repaint] = useState(0);
@@ -584,16 +596,7 @@ export function Hub() {
 
     const guildId = SelectedGuildStore.getGuildId();
     const guild: any = guildId ? GuildStore.getGuild(guildId) : null;
-
-    // The server's banner goes above the member list.
-    const bannerHash: string | null = guild?.banner ?? null;
-    useEffect(() => {
-        if (!guildId || !bannerHash) return setBanner(null);
-        const animated = bannerHash.startsWith("a_");
-        const host = (window as any).GLOBAL_ENV?.CDN_HOST ?? "cdn.discordapp.com";
-        // Animated banners (hash starts with a_) are requested as GIFs so they play.
-        setBanner(`https://${host}/banners/${guildId}/${bannerHash}.${animated ? "gif" : "webp"}?size=1024`, guild?.name ?? "");
-    }, [guildId, bannerHash, guild?.name]);
+    useServerBanner(guildId, guild);
 
     // Leaving a server closes its menu and the channel editor.
     useEffect(() => { setMenu(false); setEditing(false); }, [guildId]);

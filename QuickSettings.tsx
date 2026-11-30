@@ -7,7 +7,7 @@ import { ReactDOM } from "@webpack/common";
 import { I, Icon } from "./Hub";
 import { apply, BACKDROPS, LAYOUTS, MOTIONS, portalHost, settings } from "./settings";
 
-const LAYOUT_NAMES: Record<string, string> = { left: "Left", right: "Right", top: "Top bar" };
+const LAYOUT_NAMES: Record<string, string> = { left: "Left", right: "Right", top: "Top bar", classic: "Classic" };
 
 // name, hue, saturation, lightness
 const ACCENTS: [string, number, number, number][] = [
@@ -65,14 +65,13 @@ export function QuickSettings({ onClose }: { onClose(): void; }) {
                 <div className="gh-layouts">
                     {LAYOUTS.map(l => (
                         <button key={l} className={"gh-layout-pick" + (s.layout === l ? " gh-on" : "")} onClick={() => set("layout", l)}>
-                            <span className={"gh-mini gh-mini-" + l}><i /><i /></span>
+                            <span className={"gh-mini gh-mini-" + l}><i /><i />{l === "classic" && <i />}</span>
                             {LAYOUT_NAMES[l]}
                         </button>
                     ))}
                 </div>
                 {check("compact", "Compact density")}
-                {check("hideChannelIcons", "Hide channel type icons")}
-                {check("useHub", "Use this hub (off = Discord's own sidebar)")}
+                {s.layout !== "classic" && check("hideChannelIcons", "Hide channel type icons")}
 
                 <h4>Accent</h4>
                 <div className="gh-swatches">

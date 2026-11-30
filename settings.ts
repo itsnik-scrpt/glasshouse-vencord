@@ -32,12 +32,14 @@ function setVar(name: string, value: string | null) {
     flushVars();
 }
 
-export const LAYOUTS = ["left", "right", "top"] as const;
+export const LAYOUTS = ["left", "right", "top", "classic"] as const;
+
+/** Classic: Discord's own server rail and channel list, themed, with the tools in a small dock. */
+export const isClassic = () => settings.store.layout === "classic";
 export const MOTIONS = ["off", "subtle", "full"] as const;
 export const BACKDROPS = ["blossom", "aurora", "sunset", "ocean", "mono"] as const;
 
 const TOGGLE_CLASSES: Record<string, string> = {
-    useHub: "gh-hub",
     compact: "gh-compact",
     hideMembers: "gh-no-members",
     focusMode: "gh-focus",
@@ -77,15 +79,25 @@ export function apply() {
         setVar("--gh-backdrop", null);
     }
 
+    // The old "use the hub" switch turned off is now the Classic layout.
+    if (!s.useHub) {
+        s.useHub = true;
+        s.layout = "classic";
+    }
+
     const b = document.body.classList;
     for (const [key, cls] of Object.entries(TOGGLE_CLASSES)) b.toggle(cls, !!(s as any)[key]);
+    const classic = isClassic();
+    // The hub's CSS (hiding Discord's rail and list) only applies outside Classic.
+    b.toggle("gh-hub", !classic);
+    b.toggle("gh-classic", classic);
     // Frost is a single blurred copy of the image, not a live blur behind every panel.
     b.toggle("gh-frost", hasImage && s.blur > 0);
 
     // A layout that no longer exists (the old rail) falls back to Left.
     if (!(LAYOUTS as readonly string[]).includes(s.layout)) s.layout = "left";
     const { layout } = s;
-    setGroup("gh-layout-", s.useHub ? layout : "left");
+    setGroup("gh-layout-", classic ? "classic" : layout);
     setGroup("gh-motion-", s.motion);
     setGroup("gh-bg-", s.backdropPreset);
 }
@@ -123,8 +135,9 @@ const select = (description: string, values: readonly string[], def: string) => 
 });
 
 export const settings = definePluginSettings({
-    useHub: toggle("Replace the server rail and channel list with the Glasshouse hub", true),
-    layout: select("Hub layout", LAYOUTS, "left"),
+    // Kept only so an old "off" can be moved over to the Classic layout.
+    useHub: { ...toggle("Replace the server rail and channel list with the Glasshouse hub", true), hidden: true },
+    layout: select("Layout (Classic = Discord's own sidebar, themed, with the tools in a dock)", LAYOUTS, "left"),
     motion: select("Animation level", MOTIONS, "subtle"),
     backdropPreset: select("Backdrop gradient", BACKDROPS, "blossom"),
     compact: toggle("Compact density"),

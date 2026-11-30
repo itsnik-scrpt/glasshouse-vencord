@@ -15,10 +15,11 @@ import definePlugin, { PluginNative } from "@utils/types";
 import { createRoot, SelectedGuildStore } from "@webpack/common";
 
 import { assistantPathCheck, AssistantPage, isAssistantOpen, onAssistantChange } from "./Assistant";
+import { Dock } from "./Dock";
 import { Friends } from "./Friends";
 import { Hub } from "./Hub";
 import { MemberList } from "./Members";
-import { apply, clear, settings, stopKeys } from "./settings";
+import { apply, clear, isClassic, settings, stopKeys } from "./settings";
 
 let host: HTMLDivElement | null = null;
 let reactRoot: any = null;
@@ -26,10 +27,12 @@ let watcher: any = null;
 
 /** Keep the hub attached to Discord's sidebar element, which React may recreate. */
 function attach() {
-    if (!settings.store.useHub) {
+    if (isClassic()) {
         host?.remove();
+        attachDock();
         return;
     }
+    dockHost?.remove();
     const sidebar = document.querySelector('[class*="sidebarList_"]')?.parentElement;
     if (!sidebar) return;
 
@@ -42,6 +45,21 @@ function attach() {
         reactRoot.render(<ErrorBoundary noop><Hub /></ErrorBoundary>);
     }
     if (host.parentElement !== sidebar) sidebar.appendChild(host);
+}
+
+let dockHost: HTMLDivElement | null = null;
+let dockRoot: any = null;
+
+/** Classic layout: the tools float in the title bar, Discord's sidebar stays its own. */
+function attachDock() {
+    if (!dockHost) {
+        dockHost = document.createElement("div");
+        dockHost.id = "gh-dock";
+        dockRoot = createRoot(dockHost);
+        dockHost.addEventListener("keydown", stopKeys);
+        dockRoot.render(<ErrorBoundary noop><Dock /></ErrorBoundary>);
+    }
+    if (!dockHost.isConnected) document.body.appendChild(dockHost);
 }
 
 let friendsHost: HTMLDivElement | null = null;
@@ -137,6 +155,10 @@ function detach() {
     document.getElementById("gh-portal")?.remove();
     clearInterval(watcher);
     watcher = null;
+    dockRoot?.unmount();
+    dockRoot = null;
+    dockHost?.remove();
+    dockHost = null;
     reactRoot?.unmount();
     reactRoot = null;
     host?.remove();

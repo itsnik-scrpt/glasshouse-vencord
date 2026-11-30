@@ -1475,7 +1475,7 @@ body.gh-big-avatars li[class*="messageListItem_"] [class*="cozy_"][class*="wrapp
 
 .gh-layouts {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 6px;
 }
 
@@ -1535,8 +1535,93 @@ body.gh-big-avatars li[class*="messageListItem_"] [class*="cozy_"][class*="wrapp
     flex-basis: 7px;
 }
 
-.gh-mini-rail i:first-child {
+.gh-mini-rail i:first-child,
+.gh-mini-classic i:first-child {
     flex-basis: 5px;
+}
+
+/* Classic preview: rail, channel list, chat */
+.gh-mini-classic i:nth-child(2) {
+    flex: 0 0 11px;
+    background: var(--_accent);
+    opacity: 0.4;
+}
+
+/* ───── Classic layout: Discord's own sidebar, tools in a dock in the title bar ───── */
+
+#gh-dock {
+    position: fixed;
+    top: 0;
+    left: 50%;
+    height: var(--custom-app-top-bar-height, 36px);
+    z-index: 1001;
+    display: none;
+    align-items: center;
+    transform: translateX(calc(-50% + 240px));
+    -webkit-app-region: no-drag;
+    --_glass: var(--gh-glass, var(--background-base-lower));
+    --_edge: var(--gh-edge, rgb(127 127 127 / 25%));
+    --_hover: var(--gh-hover, rgb(127 127 127 / 12%));
+    --_accent: var(--gh-accent, var(--brand-500));
+    --_accent-soft: var(--gh-accent-soft, rgb(235 69 158 / 16%));
+    color: var(--text-default, var(--text-normal));
+}
+
+body.gh-classic #gh-dock {
+    display: flex;
+}
+
+body.gh-classic.gh-focus #gh-dock {
+    display: none;
+}
+
+.gh-dock-inner {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 28px;
+    padding: 0 4px;
+    box-sizing: border-box;
+    background: var(--_glass);
+    border: 1px solid var(--_edge);
+    border-radius: 14px;
+    box-shadow: var(--gh-shine, inset 0 0 0 transparent);
+}
+
+#gh-dock .gh-tool {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 11px;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background-color .12s ease, color .12s ease;
+}
+
+#gh-dock .gh-tool:hover {
+    background: var(--_hover);
+    color: inherit;
+}
+
+#gh-dock .gh-tool.gh-on {
+    background: var(--_accent-soft);
+    color: var(--_accent);
+}
+
+#gh-dock .gh-tool:disabled {
+    opacity: .35;
+    cursor: default;
+}
+
+.gh-dock-sep {
+    width: 1px;
+    height: 14px;
+    margin: 0 3px;
+    background: var(--_edge);
 }
 
 .gh-swatches {
