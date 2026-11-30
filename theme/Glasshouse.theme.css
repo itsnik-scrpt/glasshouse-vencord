@@ -432,6 +432,53 @@ body.gh-slim-rail nav[class*="guilds_"]:hover {
   opacity: 1;
 }
 
+/* Classic layout: Discord's own server rail and channel list, shaped like the hub.
+   Both sheets stop above the user dock instead of running underneath it,
+   and the rail's unread pills sit inside its glass instead of on the edge. */
+body.gh-classic #app-mount nav[class*="guilds_"],
+body.gh-classic #app-mount [class*="sidebarList_"] {
+  margin-bottom: calc(var(--custom-app-panels-height, 56px) + var(--gh-gap) + 8px) !important;
+  height: auto !important;
+  max-height: calc(100% - var(--custom-app-panels-height, 56px) - var(--gh-gap) - 8px) !important;
+  align-self: stretch;
+}
+body.gh-classic #app-mount nav[class*="guilds_"] {
+  width: 76px !important;
+  padding-top: 6px;
+  box-sizing: border-box;
+}
+body.gh-classic nav[class*="guilds_"] [class*="pill_"] {
+  left: 2px !important;
+}
+body.gh-classic nav[class*="guilds_"] [class*="pill_"] > span {
+  border-radius: 4px !important;
+}
+/* the rail's own scrollbar and bottom fade would draw over the glass */
+body.gh-classic nav[class*="guilds_"] [class*="scroller_"] {
+  scrollbar-width: none;
+  padding-bottom: 8px;
+}
+body.gh-classic nav[class*="guilds_"] [class*="scroller_"]::-webkit-scrollbar {
+  display: none;
+}
+/* channel list header: a clear sheet title, no stock band */
+body.gh-classic [class*="sidebarList_"] > header,
+body.gh-classic [class*="sidebarList_"] [class*="searchBar_"] {
+  background: transparent !important;
+}
+/* DM rows and channel rows get the same accent wash as the hub */
+body.gh-classic [class*="sidebarList_"] [class*="interactive_"] {
+  border-radius: var(--gh-radius-small) !important;
+}
+body.gh-classic [class*="sidebarList_"] [class*="interactive_"]:hover {
+  background: var(--gh-hover) !important;
+}
+body.gh-classic [class*="sidebarList_"] [class*="interactiveSelected_"],
+body.gh-classic [class*="sidebarList_"] [class*="selected_"] > [class*="interactive_"] {
+  background: linear-gradient(90deg, var(--gh-accent-soft), transparent 90%) !important;
+  box-shadow: inset 3px 0 0 var(--gh-accent);
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;

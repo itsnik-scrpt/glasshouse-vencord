@@ -1552,12 +1552,13 @@ body.gh-big-avatars li[class*="messageListItem_"] [class*="cozy_"][class*="wrapp
 #gh-dock {
     position: fixed;
     top: 0;
-    left: 50%;
+    /* left side of the title bar, after the back and forward arrows: the right side
+       holds Discord's inbox and help buttons and moves with the window width */
+    left: 92px;
     height: var(--custom-app-top-bar-height, 36px);
     z-index: 1001;
     display: none;
     align-items: center;
-    transform: translateX(calc(-50% + 240px));
     -webkit-app-region: no-drag;
     --_glass: var(--gh-glass, var(--background-base-lower));
     --_edge: var(--gh-edge, rgb(127 127 127 / 25%));
